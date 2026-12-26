@@ -1,0 +1,75 @@
+# Settings of spo. The README explains all of them: https://github.com/styko/spo
+# A # turns a line off. Settings above the first [[job]] count for all jobs. All except state_dir can also be
+# put below a [[job]], where they count for that job only and win.
+
+# true = only report. Read a plan first, then set this to false.
+dry_run = true
+
+# "move" = files leave the source; if the source is a synced phone folder, they also disappear
+# from the phone. "copy" = the source stays as it is.
+mode = "move"
+
+# Only take photos older than this. An event waits until all of it is old enough.
+older_than_days = 30
+
+# Leave out folders and files whose name starts like this, at any level, or files that end like this. "Screenshots/"
+# is exactly that folder, "Screenshots" is also "Screenshots old". * and ? don't work here.
+#exclude_prefix = ["Screenshots/", "Camera/Old/"]
+#exclude_postfix = [".gif", "_edited"]
+
+# Leave out photos and videos taken at these places. The name is for you and for the log.
+#exclude_places = [
+#  { name = "Shop", at = "48.2082,16.3738", range = "200m" },
+#]
+# "photos" = videos from these places still come in, "all" = they are left out too.
+#exclude_places_for = "all"
+
+# Photos without GPS can't be recognised by place. true = leave out every file without GPS.
+#skip_without_gps = false
+
+# true = photos of documents, receipts and notes stay in the source. Needs more packages, see the README.
+#exclude_documents = false
+
+# For a phone with many everyday photos of which you only want those from trips. "photos" = a photo comes in only if the
+# target has a named folder for that day, such as 2026/Mallorca-17.10-26.10, and goes there. All others stay in the
+# source. Misc and Unnamed don't count. Videos come in as usual; "all" = the same rule for videos. "none" = off.
+#existing_folders_only = "none"
+# Named folders that must not let photos in this way, such as a day at home. "Home" = all with this name,
+# "Garden-19.06" = only this folder.
+#existing_folders_ignore = ["Home", "Garden-19.06"]
+
+# Other names for the folders Misc and Unnamed in your target, for example in your language. Existing folders with
+# these names stay in use; new ones are always called Misc and Unnamed.
+#misc_names = ["Verschiedenes"]
+#unnamed_names = ["Unbenannt"]
+
+# Put a name in front of the folders of these places: Cottage-Austria-Innsbruck-01.08-04.08
+#place_prefixes = [
+#  { name = "Cottage", at = "47.2692,11.4041", range = "2km" },
+#]
+
+# Keep the names of source folders you named yourself (Wedding -> 2024/Wedding-02.08-03.08).
+#keep_names = true
+
+# Skip files changed in the last minutes; they may still be syncing.
+#min_age_minutes = 10
+
+# Folder for files you should look at. Default: to-sort in the target.
+#review = "/photos/to-sort"
+
+# Undo journals, plans and the list of copied files. Default: the folder "state" next to spo.pyz.
+#state_dir = "/var/lib/spo"
+
+# The folder with the photos, and the folder to sort them into. Both must be full paths to existing folders.
+# What you write below this line counts for this job only.
+[[job]]
+name = "phone"  # for the log, and for: run --job phone
+source = ""
+target = ""
+
+# More pairs: one [[job]] each. Two jobs can share a target, but not a source.
+#[[job]]
+#name = "phone-b"
+#source = "/photos/phone-b"
+#target = "/photos/Work"
+#mode = "copy"

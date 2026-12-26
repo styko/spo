@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.iml
+.idea/
+.DS_Store
+.env
+spo.toml
+state/
+dist/
+tmp/
