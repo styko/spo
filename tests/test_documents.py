@@ -3,7 +3,9 @@ import datetime as dt
 import hashlib
 import logging
 import os
+import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 from helpers import jpeg, mp4
@@ -154,6 +156,46 @@ def test_usage_data_is_switched_off_before_the_library_loads(tmp_path, monkeypat
 
 
 # --- with the real packages
+
+def test_the_library_leaves_no_trace_in_the_home_folder(tmp_path):
+    """onnxruntime stores a device ID there as soon as it is loaded with its usage data switched on."""
+    pytest.importorskip("onnxruntime")
+    home = tmp_path / "home"
+    home.mkdir()
+    (tmp_path / "model").write_bytes(b"broken")
+    code = ("import sys, time; from pathlib import Path; from spo import documents\n"
+            "try: documents._Model(Path(sys.argv[1]))\n"
+            "except documents.NotReady: assert 'onnxruntime' in sys.modules; time.sleep(2); print('loaded')")
+    env = {k: v for k, v in os.environ.items() if k != "ORT_DISABLE_TELEMETRY" and not k.startswith("XDG_")}
+    ran = subprocess.run([sys.executable, "-B", "-c", code, tmp_path / "model"], capture_output=True, text=True, check=False,
+                         cwd=Path(__file__).parent.parent, env={**env, "HOME": str(home)})
+    assert ran.stdout == "loaded\n", ran.stderr
+    assert [str(f.relative_to(home)) for f in home.rglob("*")] == []
+
+
+@pytest.mark.skipif("SPO_TEST_MODEL" not in os.environ, reason="needs the folder with the model in SPO_TEST_MODEL")
+def test_real_model_tells_a_page_from_a_landscape():
+    from PIL import Image, ImageDraw
+    model = documents._Model(Path(os.environ["SPO_TEST_MODEL"]) / documents.MODEL)
+    page = Image.new("RGB", (384, 512), (238, 236, 230))
+    draw = ImageDraw.Draw(page)
+    for y in range(50, 470, 14):
+        x = 40
+        for i in range(9):
+            width = 14 + (y * 7 + i * 31) % 34
+            if x + width < 344:
+                draw.rectangle((x, y, x + width, y + 5), fill=(40, 40, 45))
+            x += width + 7
+    land = Image.new("RGB", (512, 384), (120, 175, 235))
+    draw = ImageDraw.Draw(land)
+    draw.ellipse((390, 40, 440, 90), fill=(255, 225, 110))
+    draw.polygon([(0, 260), (130, 110), (250, 250), (360, 140), (512, 270), (512, 384), (0, 384)], fill=(90, 110, 120))
+    draw.rectangle((0, 280, 512, 384), fill=(70, 135, 60))
+    scores = model(page), model(land)
+    print("page %.3f, landscape %.3f" % scores)
+    assert documents.looks_like_document(scores[0], *documents.paper_and_lines(page))
+    assert not documents.looks_like_document(scores[1], *documents.paper_and_lines(land))
+
 
 def test_damaged_model_is_refused(tmp_path):
     pytest.importorskip("onnxruntime")
